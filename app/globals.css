@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+body {
+  margin: 0;
+}
+
+#qr-reader video {
+  width: 100% !important;
+  border-radius: 1rem;
+}
+
+#qr-reader__scan_region {
+  display: flex;
+  justify-content: center;
+}
+
+#qr-reader__dashboard_section_csr span {
+  display: none;
+}
