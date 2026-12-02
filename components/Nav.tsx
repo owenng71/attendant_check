@@ -11,45 +11,48 @@ const links = [
   ...(isHostedVariant ? [] : [{ href: "/add", label: "Accounts" }])
 ];
 
-export function Nav() {
+// The lanyard band: the one place the brand red owns a whole field.
+export function Nav({ wide = false }: { wide?: boolean }) {
   const pathname = usePathname();
 
   return (
-    <nav className="mx-auto mb-4 flex max-w-3xl items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <Link href="/scan" className="flex items-center gap-2 font-bold">
-        <span>QR Attendance</span>
-        <span
-          title={isLiveMode ? "Scans submit real attendance" : "Test mode: scans do not submit attendance"}
-          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
-            isLiveMode
-              ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"
-              : "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300"
-          }`}
-        >
-          {isLiveMode ? "Live" : "Test mode"}
-        </span>
-      </Link>
-      {links.length > 1 ? (
-        <div className="flex gap-1 text-sm">
-          {links.map((link) => {
-            const active = pathname === link.href;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                className={`rounded-xl px-3 py-2 font-medium transition ${
-                  active
-                    ? "bg-blue-600 text-white"
-                    : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-                }`}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-        </div>
-      ) : null}
-    </nav>
+    <header className="sticky top-0 z-20 bg-band pt-[env(safe-area-inset-top)] text-white">
+      <nav className={`mx-auto flex h-14 ${wide ? "max-w-4xl" : "max-w-xl"} items-center justify-between gap-3 px-4`}>
+        <Link href="/scan" className="flex items-center gap-2.5 rounded-md text-[17px] focus-visible:outline-white font-extrabold tracking-[-0.01em]">
+          <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
+            <rect x="3" y="6" width="18" height="13" rx="2.5" />
+            <path d="M9 6V3.5h6V6" />
+            <circle cx="8.5" cy="12" r="2" />
+            <path d="M13 11h5M13 14.5h3.5" strokeLinecap="round" />
+          </svg>
+          Check-in
+          <span
+            title={isLiveMode ? "Scans submit real attendance" : "Test mode: scans do not submit attendance"}
+            className="ml-1 rounded-[4px] border-[1.5px] border-white/90 px-1.5 py-[3px] font-mono text-[10px] font-bold uppercase leading-none tracking-[0.1em]"
+          >
+            {isLiveMode ? "Live" : "Test mode"}
+          </span>
+        </Link>
+        {links.length > 1 ? (
+          <div className="flex gap-1 text-sm">
+            {links.map((link) => {
+              const active = pathname === link.href;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`rounded-lg px-3 py-2 font-bold transition focus-visible:outline-white ${
+                    active ? "bg-white text-band-deep" : "text-white/90 hover:bg-band-deep"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </div>
+        ) : null}
+      </nav>
+    </header>
   );
 }

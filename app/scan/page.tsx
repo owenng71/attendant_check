@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Monogram } from "@/components/Monogram";
 import { Nav } from "@/components/Nav";
 
 type Html5QrcodeType = import("html5-qrcode").Html5Qrcode;
@@ -58,6 +59,8 @@ type PoolStatusResponse = {
   invalidCount: number;
   accounts: PoolAccountStatus[];
 };
+
+type Stamped = { result: AttendanceResult; ms: number | null };
 
 type Phase = "idle" | "ready" | "processing" | "done";
 
@@ -123,6 +126,8 @@ export default function ScanPage() {
   const [poolLoading, setPoolLoading] = useState(false);
   const [poolWarming, setPoolWarming] = useState(false);
   const [poolError, setPoolError] = useState("");
+  const [stamps, setStamps] = useState<Record<string, Stamped>>({});
+  const scanStartRef = useRef(0);
 
   async function processQr(rawQr: string) {
     if (processingRef.current) return;
@@ -131,6 +136,7 @@ export default function ScanPage() {
     setPhase("processing");
     setStatusMsg("QR found. Checking in your accounts...");
     setProgress({ checked: 0, total: 0 });
+    setStamps({});
     setZoom(null);
     navigator.vibrate?.(80);
 
@@ -181,6 +187,14 @@ export default function ScanPage() {
       const nextProgress = getCheckProgress(data, activeProgress.total);
       setProgress(nextProgress);
       setDebug(data);
+      setStamps((current) => {
+        const next = { ...current };
+        data.results?.forEach((r, i) => {
+          const key = r.sandboxId ?? `result-${i}`;
+          if (!next[key]) next[key] = { result: r, ms: null };
+        });
+        return next;
+      });
 
       const display = getDisplayResult(data, res.ok, nextProgress);
       if (display) {
@@ -219,6 +233,7 @@ export default function ScanPage() {
 
     setResult(null);
     setDebug(null);
+    setStamps({});
     setCameraError(null);
     setProgress({ checked: 0, total: 0 });
     setZoom(null);
@@ -293,6 +308,7 @@ export default function ScanPage() {
     await stopScanner();
     setResult(null);
     setDebug(null);
+    setStamps({});
     setCameraError(null);
     setProgress({ checked: 0, total: 0 });
     setZoom(null);
@@ -329,6 +345,7 @@ export default function ScanPage() {
     processingRef.current = false;
     setResult(null);
     setDebug(null);
+    setStamps({});
     setProgress({ checked: 0, total: 0 });
     setZoom(null);
     setPhase("idle");
@@ -420,6 +437,12 @@ export default function ScanPage() {
       const event = JSON.parse(line) as AttendanceStreamEvent;
       latestProgress = getCheckProgress(event, latestProgress.total);
       setProgress(latestProgress);
+      if (event.type === "start") scanStartRef.current = performance.now();
+      const streamed = event.result;
+      if (event.type === "progress" && streamed) {
+        const ms = performance.now() - scanStartRef.current;
+        setStamps((current) => ({ ...current, [streamed.sandboxId ?? `result-${Object.keys(current).length}`]: { result: streamed, ms } }));
+      }
 
       if (event.type === "done") {
         finalData = event as AttendanceResponse;
@@ -563,11 +586,14 @@ export default function ScanPage() {
 
   const showCamera = (phase === "idle" || phase === "ready") && !cameraError;
   const cameraStarting = phase === "idle" && statusMsg === "Starting camera...";
+  const cards = buildCards(poolStatus?.accounts ?? [], stamps);
+  const hasStamps = Object.keys(stamps).length > 0;
+  const showStack = phase === "processing" || (phase === "done" ? hasStamps : true);
 
   const uploadButton = (
-    <label className={`btn-secondary cursor-pointer ${phase === "processing" ? "pointer-events-none opacity-50" : ""}`}>
+    <label className={`btn-secondary cursor-pointer ${phase === "processing" ? "pointer-events-none opacity-45" : ""}`}>
       <UploadIcon />
-      Upload a photo
+      Upload photo
       <input
         type="file"
         accept="image/*"
@@ -581,107 +607,124 @@ export default function ScanPage() {
     </label>
   );
 
+  const actions =
+    phase === "done" ? (
+      <>
+        <button type="button" onClick={reset} className="btn-primary">
+          <CameraIcon className="h-5 w-5" /> Scan another
+        </button>
+        {uploadButton}
+      </>
+    ) : phase === "ready" ? (
+      <>
+        {uploadButton}
+        <button type="button" onClick={() => void stopCamera()} className="btn-secondary">
+          Camera off
+        </button>
+      </>
+    ) : phase === "idle" && !cameraStarting && !cameraError ? (
+      <>
+        <button type="button" onClick={() => void startCamera()} className="btn-primary">
+          <CameraIcon className="h-5 w-5" /> Camera on
+        </button>
+        {uploadButton}
+      </>
+    ) : phase === "idle" && cameraError ? (
+      <div className="col-span-2 grid">{uploadButton}</div>
+    ) : null;
+
   return (
-    <main className="min-h-screen px-4 py-5">
+    <>
       <Nav />
-      <section className="card mx-auto max-w-3xl">
-        <h1 className="text-2xl font-bold">Scan attendance QR</h1>
-        <p className="mt-1 text-slate-600 dark:text-slate-400">
-          Point your camera at the QR code from your lecturer. Every saved account is checked in at once.
-        </p>
+      <main className="mx-auto max-w-xl px-4 pb-[calc(env(safe-area-inset-bottom)+96px)] pt-4">
+        <h1 className="sr-only">Scan attendance QR</h1>
 
-        <PoolStatusPanel
-          status={poolStatus}
-          loading={poolLoading}
-          warming={poolWarming}
-          error={poolError}
-          onWarm={() => void warmupAttendanceSessions(true)}
-        />
+        {/* Card-reader slot. #qr-reader must stay mounted; html5-qrcode renders into it. */}
+        <div className={showCamera ? "relative pt-2" : "hidden"}>
+          <span aria-hidden className="absolute left-1/2 top-0 h-3 w-20 -translate-x-1/2 rounded-t-md bg-band" />
+          <div
+            className="relative overflow-hidden rounded-[20px] bg-slot p-1.5"
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            onTouchCancel={handleTouchEnd}
+            style={{ touchAction: zoom?.supported ? "none" : "auto" }}
+          >
+            <div id="qr-reader" className="h-[min(56vh,340px)] min-h-[280px] overflow-hidden rounded-[14px] bg-slot text-white" />
+            {phase === "idle" ? (
+              <div className="absolute inset-1.5 flex flex-col items-center justify-center gap-3 rounded-[14px] bg-slot text-[#c9ced6]">
+                {cameraStarting ? <Spinner className="h-8 w-8 border-white/20 border-t-white" /> : <CameraIcon className="h-9 w-9" />}
+                <p className="text-sm font-medium">{statusMsg}</p>
+              </div>
+            ) : null}
+          </div>
 
-        {/* The #qr-reader element must stay mounted; html5-qrcode renders into it. */}
-        <div
-          className={`relative mt-5 overflow-hidden rounded-3xl bg-slate-950 p-2 ${showCamera ? "" : "hidden"}`}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          onTouchCancel={handleTouchEnd}
-          style={{ touchAction: zoom?.supported ? "none" : "auto" }}
-        >
-          <div id="qr-reader" className="min-h-[300px] overflow-hidden rounded-2xl bg-slate-900 text-white" />
-          {phase === "idle" ? (
-            <div className="absolute inset-2 flex flex-col items-center justify-center gap-3 rounded-2xl bg-slate-900 text-slate-300">
-              {cameraStarting ? <Spinner className="h-8 w-8 border-slate-600 border-t-white" /> : <CameraIcon className="h-10 w-10" />}
-              <p className="text-sm">{statusMsg}</p>
-            </div>
+          {phase === "ready" ? (
+            <p className="mt-3 flex items-center justify-center gap-2 text-sm font-medium text-ink-2">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-valid" />
+              {statusMsg}
+            </p>
+          ) : null}
+
+          {phase === "ready" && zoom?.supported ? (
+            <label className="mt-3 block">
+              <span className="flex items-center justify-between text-sm font-semibold">
+                <span>Zoom <span className="font-normal text-ink-2">or pinch the camera view</span></span>
+                <span className="font-mono tabular-nums">{formatZoom(zoom.value)}×</span>
+              </span>
+              <input
+                type="range"
+                min={zoom.min}
+                max={zoom.max}
+                step={zoom.step}
+                value={zoom.value}
+                onChange={(event) => void applyZoom(Number(event.currentTarget.value))}
+                className="mt-2 w-full accent-[var(--band)]"
+              />
+            </label>
           ) : null}
         </div>
 
-        {cameraError ? (
-          <CameraHelp error={cameraError} onRetry={() => void startCamera()} />
+        {cameraError ? <CameraHelp error={cameraError} onRetry={() => void startCamera()} /> : null}
+
+        {phase === "processing" ? <Verdict processing message={statusMsg} progress={progress} /> : null}
+        {phase === "done" && result ? <Verdict result={result} data={debug} /> : null}
+
+        {phase === "idle" || phase === "ready" ? (
+          <PoolLine
+            status={poolStatus}
+            loading={poolLoading}
+            warming={poolWarming}
+            error={poolError}
+            onWarm={() => void warmupAttendanceSessions(true)}
+          />
         ) : null}
 
-        {phase === "ready" ? (
-          <p className="mt-3 flex items-center justify-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-            {statusMsg}
-          </p>
+        {showStack && cards.length > 0 ? (
+          <ul className="grid gap-2" aria-label="Accounts">
+            {cards.map((card) => (
+              <AccountCard key={card.id} card={card} waiting={phase === "processing"} maxMs={maxStampMs(stamps)} />
+            ))}
+          </ul>
         ) : null}
 
-        {phase === "ready" && zoom?.supported ? (
-          <label className="mt-3 block rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-800">
-            <span className="flex items-center justify-between text-sm font-medium">
-              <span>Zoom <span className="font-normal text-slate-500">(or pinch the camera view)</span></span>
-              <span className="tabular-nums">{formatZoom(zoom.value)}x</span>
-            </span>
-            <input
-              type="range"
-              min={zoom.min}
-              max={zoom.max}
-              step={zoom.step}
-              value={zoom.value}
-              onChange={(event) => void applyZoom(Number(event.currentTarget.value))}
-              className="mt-2 w-full accent-blue-600"
-            />
-          </label>
+        {phase === "done" && debug ? (
+          <details className="group mt-6 text-xs text-ink-2">
+            <summary className="flex w-fit cursor-pointer list-none items-center gap-1 rounded font-semibold [&::-webkit-details-marker]:hidden">
+              <Svg className="h-3.5 w-3.5 transition-transform group-open:rotate-90"><path d="m9 6 6 6-6 6" /></Svg>
+              Technical details
+            </summary>
+            <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-card p-3 font-mono">{JSON.stringify(debug, null, 2)}</pre>
+          </details>
         ) : null}
+      </main>
 
-        {phase === "processing" ? <ProgressCard message={statusMsg} progress={progress} /> : null}
-        {phase === "done" && result ? <ResultCard result={result} data={debug} /> : null}
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          {phase === "done" ? (
-            <>
-              <button type="button" onClick={reset} className="btn-primary">
-                <CameraIcon className="h-5 w-5" /> Scan another QR
-              </button>
-              {uploadButton}
-            </>
-          ) : phase === "ready" ? (
-            <>
-              {uploadButton}
-              <button type="button" onClick={() => void stopCamera()} className="btn-secondary">
-                Turn camera off
-              </button>
-            </>
-          ) : phase === "idle" && !cameraStarting && !cameraError ? (
-            <>
-              <button type="button" onClick={() => void startCamera()} className="btn-primary">
-                <CameraIcon className="h-5 w-5" /> Turn camera on
-              </button>
-              {uploadButton}
-            </>
-          ) : phase === "idle" && cameraError ? (
-            <div className="sm:col-span-2 grid">{uploadButton}</div>
-          ) : null}
+      {actions ? (
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-ground">
+          <div className="mx-auto grid max-w-xl grid-cols-2 gap-2 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3">{actions}</div>
         </div>
-
-        {!isHostedVariant && poolStatus?.totalCount !== 0 ? (
-          <p className="mt-4 text-center text-sm text-slate-500">
-            Need to add or fix an account? <Link href="/add" className="font-semibold text-blue-600 hover:underline dark:text-blue-400">Manage accounts</Link>
-          </p>
-        ) : null}
-      </section>
-    </main>
+      ) : null}
+    </>
   );
 }
 
@@ -745,7 +788,7 @@ function getDisplayResult(data: AttendanceResponse, responseOk: boolean, progres
   if (!data.ok && processedAll && okCount > 0) {
     return {
       type: "warning",
-      message: `${okCount} of ${progress.total} accounts worked; ${failedCount} need attention.`,
+      message: `${okCount} of ${progress.total} accounts worked; ${failedCount} ${failedCount === 1 ? "needs" : "need"} attention.`,
       progress
     };
   }
@@ -754,7 +797,93 @@ function getDisplayResult(data: AttendanceResponse, responseOk: boolean, progres
   return null;
 }
 
-function PoolStatusPanel({
+type CardModel = {
+  id: string;
+  name: string;
+  hint: string;
+  pool?: PoolAccountStatus;
+  stamped?: Stamped;
+};
+
+function buildCards(accounts: PoolAccountStatus[], stamps: Record<string, Stamped>): CardModel[] {
+  const cards: CardModel[] = accounts.map((a) => ({
+    id: a.sandboxId,
+    name: a.displayName || a.sandboxId,
+    hint: a.usernameHint,
+    pool: a,
+    stamped: stamps[a.sandboxId]
+  }));
+  const known = new Set(cards.map((c) => c.id));
+  Object.entries(stamps).forEach(([id, s], i) => {
+    if (known.has(id)) return;
+    cards.push({ id, name: s.result.displayName || s.result.sandboxId || `Account ${i + 1}`, hint: s.result.usernameHint ?? "", stamped: s });
+  });
+  return cards;
+}
+
+function maxStampMs(stamps: Record<string, Stamped>) {
+  return Math.max(1, ...Object.values(stamps).map((s) => s.ms ?? 0));
+}
+
+function stampFor(r: AttendanceResult): { label: string; tone: "valid" | "caution" | "void" } {
+  if (r.status === "processed_unverified") return { label: "Check", tone: "caution" };
+  if (r.status === "already_recorded") return { label: "Already", tone: "valid" };
+  if (r.status === "dry_run_ready") return { label: "Queued", tone: "valid" };
+  if (r.ok) return { label: "In", tone: "valid" };
+  if (r.status === "login_failed") return { label: "Login", tone: "void" };
+  if (r.status === "expired_or_denied") return { label: "Expired", tone: "void" };
+  return { label: "Failed", tone: "void" };
+}
+
+const TONE_TEXT = { valid: "text-valid", caution: "text-caution", void: "text-void" };
+const TONE_BG = { valid: "bg-valid", caution: "bg-caution", void: "bg-void" };
+
+function AccountCard({ card, waiting, maxMs }: { card: CardModel; waiting: boolean; maxMs: number }) {
+  const r = card.stamped?.result;
+  const stamp = r ? stampFor(r) : null;
+  const ms = card.stamped?.ms ?? null;
+  const pool = card.pool;
+  const poolText = !pool ? "" : pool.hot ? "ready" : pool.state === "invalid" ? "couldn't sign in" : "signing in…";
+
+  return (
+    <li className="relative flex min-h-[68px] items-center gap-3 overflow-hidden rounded-xl bg-card py-3 pl-3.5 pr-4 shadow-card">
+      <span className="relative shrink-0">
+        <Monogram id={card.id} name={card.name} />
+        {r?.ok && stamp?.tone === "valid" ? (
+          <i aria-hidden className="holo absolute -bottom-1 -right-1 h-4 w-4 rounded-[4px] ring-2 ring-card" />
+        ) : null}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[15px] font-bold">{card.name}</p>
+        <p className="truncate text-xs text-ink-2">
+          {r ? (
+            STATUS_LABELS[r.status] ?? r.message
+          ) : (
+            <>
+              <span className="font-mono">{card.hint}</span>
+              {poolText ? <span className={pool?.state === "invalid" ? "text-caution" : ""}> · {poolText}</span> : null}
+            </>
+          )}
+        </p>
+      </div>
+      {stamp ? (
+        <span key={stamp.label} className={`stamp stamp-in ${TONE_TEXT[stamp.tone]}`}>{stamp.label}</span>
+      ) : waiting ? (
+        <span className="stamp border-dashed text-ink-2">Waiting</span>
+      ) : null}
+      {ms !== null && stamp ? (
+        <i
+          aria-hidden
+          title={`${(ms / 1000).toFixed(1)}s`}
+          className={`absolute bottom-0 left-0 h-[3px] transition-[width] duration-500 ${TONE_BG[stamp.tone]}`}
+          style={{ width: `${Math.max(6, (ms / maxMs) * 100)}%` }}
+        />
+      ) : null}
+    </li>
+  );
+}
+
+function PoolLine({
   status,
   loading,
   warming,
@@ -778,7 +907,7 @@ function PoolStatusPanel({
 
   if (!status) {
     tone = error ? "warn" : "busy";
-    title = error ? "Couldn't check your accounts" : "Getting your accounts ready...";
+    title = error ? "Couldn't check your accounts" : "Getting your accounts ready…";
     detail = error || "You can scan now. This just makes check-in faster.";
   } else if (total === 0) {
     tone = "warn";
@@ -795,40 +924,27 @@ function PoolStatusPanel({
     title = `${hot} of ${total} accounts ready`;
     const names = notReady.slice(0, 3).map((a) => a.displayName || a.sandboxId).join(", ");
     detail = busy
-      ? "Signing in the rest automatically..."
+      ? "Signing in the rest automatically…"
       : `Still signing in: ${names}${notReady.length > 3 ? "…" : ""}. You can scan now; these may be slower.`;
   }
 
-  const toneStyles = {
-    ok: "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200",
-    busy: "border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200",
-    warn: "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
-  };
-
   return (
-    <div role="status" className={`mt-4 flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm ${toneStyles[tone]}`}>
-      {tone === "busy" ? (
-        <Spinner className="h-5 w-5 shrink-0 border-current border-r-transparent" />
-      ) : tone === "ok" ? (
-        <CheckIcon className="h-5 w-5 shrink-0" />
-      ) : (
-        <AlertIcon className="h-5 w-5 shrink-0" />
-      )}
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold">{title}</p>
-        <p className="mt-0.5 text-xs opacity-80">{detail}</p>
+    <div role="status" className="mb-3 mt-6 flex items-end justify-between gap-3">
+      <div className="min-w-0">
+        <p className="flex items-center gap-2 text-[17px] font-extrabold tracking-[-0.01em]">
+          {tone === "busy" ? (
+            <Spinner className="h-4 w-4 border-[2.5px] border-line border-t-ink" />
+          ) : (
+            <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${tone === "ok" ? "bg-valid" : "bg-caution"}`} />
+          )}
+          {title}
+        </p>
+        <p className="mt-0.5 text-sm text-ink-2">{detail}</p>
       </div>
       {status && total === 0 && !isHostedVariant ? (
-        <Link href="/add" className="shrink-0 rounded-xl bg-amber-600 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-700">
-          Add account
-        </Link>
+        <Link href="/add" className="btn-primary min-h-[40px] shrink-0 px-3.5 text-sm">Add account</Link>
       ) : tone === "warn" && total !== 0 ? (
-        <button
-          type="button"
-          onClick={onWarm}
-          disabled={busy}
-          className="shrink-0 rounded-xl border border-current px-3 py-2 text-xs font-semibold disabled:opacity-50"
-        >
+        <button type="button" onClick={onWarm} disabled={busy} className="btn-secondary min-h-[40px] shrink-0 px-3.5 text-sm">
           Try again
         </button>
       ) : null}
@@ -865,88 +981,62 @@ function CameraHelp({ error, onRetry }: { error: { kind: CameraError; detail: st
   const c = content[error.kind];
 
   return (
-    <div className="mt-5 rounded-3xl border border-amber-200 bg-amber-50 p-5 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
-      <div className="flex items-center gap-2">
-        <CameraIcon className="h-5 w-5" />
-        <p className="font-semibold">{c.title}</p>
+    <div className="rounded-[20px] bg-card p-5 shadow-card">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-xl font-extrabold tracking-[-0.02em]">{c.title}</p>
+        <span className="stamp text-caution">Camera</span>
       </div>
-      <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm">
+      <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-ink-2 marker:font-mono marker:text-ink">
         {c.steps.map((step) => <li key={step}>{step}</li>)}
       </ol>
       {error.kind !== "insecure" ? (
-        <button type="button" onClick={onRetry} className="btn-primary mt-4 w-full">Try again</button>
+        <button type="button" onClick={onRetry} className="btn-primary mt-5 w-full">Try again</button>
       ) : null}
-      {error.detail ? <p className="mt-3 text-xs opacity-60">Details: {error.detail}</p> : null}
+      {error.detail ? <p className="mt-3 font-mono text-xs text-ink-2">Details: {error.detail}</p> : null}
     </div>
   );
 }
 
-function ProgressCard({ message, progress }: { message: string; progress: CheckProgress }) {
-  const percent = progress.total > 0 ? Math.round((progress.checked / progress.total) * 100) : 0;
-  return (
-    <div role="status" aria-live="polite" className="mt-5 flex min-h-[260px] flex-col items-center justify-center gap-4 rounded-3xl border border-blue-200 bg-blue-50 p-8 text-center text-blue-900 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-100">
-      <Spinner className="h-12 w-12 border-blue-200 border-t-blue-600 dark:border-blue-900 dark:border-t-blue-400" />
-      <p className="text-lg font-bold">{message}</p>
-      {progress.total > 0 ? (
-        <div className="w-full max-w-xs">
-          <div className="h-2 overflow-hidden rounded-full bg-blue-200 dark:bg-blue-900">
-            <div className="h-full rounded-full bg-blue-600 transition-all dark:bg-blue-400" style={{ width: `${percent}%` }} />
-          </div>
-          <p className="mt-2 text-sm tabular-nums">{progress.checked} of {progress.total} accounts done</p>
-        </div>
-      ) : null}
-      <p className="text-xs opacity-70">Please keep this page open.</p>
-    </div>
-  );
-}
+type VerdictProps =
+  | { processing: true; message: string; progress: CheckProgress; result?: never; data?: never }
+  | { processing?: false; result: ResultState; data: AttendanceResponse | null; message?: never; progress?: never };
 
-function ResultCard({ result, data }: { result: ResultState; data: AttendanceResponse | null }) {
-  const isDryRun = data?.mode === "dry_run";
-  const styles = {
-    success: { box: "border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100", icon: <CheckIcon className="h-12 w-12 text-emerald-600" />, title: isDryRun ? "Test scan complete" : "You're checked in!" },
-    already: { box: "border-blue-300 bg-blue-50 text-blue-950 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-100", icon: <CheckIcon className="h-12 w-12 text-blue-600" />, title: "Already checked in" },
-    warning: { box: "border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100", icon: <AlertIcon className="h-12 w-12 text-amber-600" />, title: "Some accounts need attention" },
-    error: { box: "border-red-300 bg-red-50 text-red-950 dark:border-red-800 dark:bg-red-950/40 dark:text-red-100", icon: <XIcon className="h-12 w-12 text-red-600" />, title: "Check-in failed" }
-  };
-  const s = styles[result.type];
-  const results = data?.results ?? [];
-
-  return (
-    <div className={`mt-5 rounded-3xl border-2 p-6 ${s.box}`} role="alert">
-      <div className="flex flex-col items-center gap-2 text-center">
-        {s.icon}
-        <p className="text-2xl font-bold">{s.title}</p>
-        {result.progress.total > 0 ? (
-          <p className="text-sm font-semibold tabular-nums opacity-80">{result.progress.checked} of {result.progress.total} accounts processed</p>
-        ) : null}
-        <p className="text-sm">{result.message}</p>
-        {isDryRun ? (
-          <p className="text-xs opacity-70">Test mode is on. Nothing was submitted to Moodle.</p>
-        ) : null}
+// The verdict is the type itself, not a boxed alert.
+function Verdict(props: VerdictProps) {
+  if (props.processing) {
+    const { progress, message } = props;
+    return (
+      <div role="status" aria-live="polite" className="mb-4 mt-2">
+        <p className="text-[clamp(2.25rem,11vw,3rem)] font-extrabold leading-[0.95] tracking-[-0.035em] tabular-nums">
+          {progress.total > 0 ? `${progress.checked} of ${progress.total}` : "Reading…"}
+        </p>
+        <p className="mt-2 text-[15px] font-medium text-ink-2">{message} Keep this page open.</p>
       </div>
+    );
+  }
 
-      {results.length > 0 ? (
-        <ul className="mt-5 divide-y divide-black/5 overflow-hidden rounded-2xl bg-white/70 text-left dark:divide-white/10 dark:bg-slate-900/60">
-          {results.map((item, i) => (
-            <li key={item.sandboxId ?? i} className="flex items-start gap-3 px-4 py-3">
-              {item.ok ? <CheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" /> : <XIcon className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />}
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{item.displayName || item.sandboxId || `Account ${i + 1}`}</p>
-                <p className="text-xs opacity-75">{STATUS_LABELS[item.status] ?? item.message}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : result.errorMessage && result.errorMessage !== result.message ? (
-        <p className="mt-3 text-center text-xs opacity-70">{result.errorMessage}</p>
-      ) : null}
+  const { result, data } = props;
+  const isDryRun = data?.mode === "dry_run";
+  const titles = {
+    success: isDryRun ? "Test scan complete" : "You're checked in",
+    already: "Already checked in",
+    warning: "Some accounts need attention",
+    error: "Check-in failed"
+  };
+  const tone = { success: "text-valid", already: "text-valid", warning: "text-caution", error: "text-void" }[result.type];
+  const results = data?.results ?? [];
+  const okCount = results.filter((r) => r.ok).length;
+  const total = result.progress.total || results.length;
+  const headline = results.length > 0 && total > 0 ? `${okCount} of ${total} ${isDryRun ? "queued" : "in"}` : titles[result.type];
 
-      {data ? (
-        <details className="mt-4 text-xs opacity-70">
-          <summary className="cursor-pointer">Technical details</summary>
-          <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-xl bg-black/5 p-3 dark:bg-white/5">{JSON.stringify(data, null, 2)}</pre>
-        </details>
+  return (
+    <div role="alert" className="mb-4 mt-2">
+      <p className={`text-[clamp(2.25rem,11vw,3rem)] font-extrabold leading-[0.95] tracking-[-0.035em] tabular-nums ${tone}`}>{headline}</p>
+      <p className="mt-2 text-[15px] text-ink-2">{result.message}</p>
+      {results.length === 0 && result.errorMessage && result.errorMessage !== result.message ? (
+        <p className="mt-1 font-mono text-xs text-ink-2">{result.errorMessage}</p>
       ) : null}
+      {isDryRun ? <p className="mt-2 text-sm font-semibold">Test mode is on. Nothing was submitted to Moodle.</p> : null}
     </div>
   );
 }
@@ -963,17 +1053,8 @@ function Svg({ className = "h-5 w-5", children }: { className?: string; children
   );
 }
 
-function CheckIcon({ className }: { className?: string }) {
-  return <Svg className={className}><circle cx="12" cy="12" r="10" /><path d="m8 12 3 3 5-6" /></Svg>;
-}
 
-function XIcon({ className }: { className?: string }) {
-  return <Svg className={className}><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6M9 9l6 6" /></Svg>;
-}
 
-function AlertIcon({ className }: { className?: string }) {
-  return <Svg className={className}><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4M12 17h.01" /></Svg>;
-}
 
 function CameraIcon({ className }: { className?: string }) {
   return <Svg className={className}><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" /><circle cx="12" cy="13" r="3" /></Svg>;

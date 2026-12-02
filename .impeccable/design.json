@@ -1,0 +1,513 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T03:22:58.683Z",
+  "title": "Design System: Startup QR Scanner",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Laminate",
+        "canonical": "#e9eef2",
+        "dark": "#0f1216",
+        "cssVar": "--ground",
+        "tonalRamp": [
+          "hsl(207 15% 15%)",
+          "hsl(207 26% 25%)",
+          "hsl(207 26% 36%)",
+          "hsl(207 26% 47%)",
+          "hsl(207 26% 58%)",
+          "hsl(207 26% 70%)",
+          "hsl(207 26% 83%)",
+          "hsl(207 15% 95%)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card Stock",
+        "canonical": "#ffffff",
+        "dark": "#1a1e24",
+        "cssVar": "--card",
+        "tonalRamp": [
+          "hsl(0 0% 15%)",
+          "hsl(0 0% 25%)",
+          "hsl(0 0% 36%)",
+          "hsl(0 0% 47%)",
+          "hsl(0 0% 58%)",
+          "hsl(0 0% 70%)",
+          "hsl(0 0% 83%)",
+          "hsl(0 0% 95%)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#14161a",
+        "dark": "#eef1f4",
+        "cssVar": "--ink",
+        "tonalRamp": [
+          "hsl(220 8% 15%)",
+          "hsl(220 13% 25%)",
+          "hsl(220 13% 36%)",
+          "hsl(220 13% 47%)",
+          "hsl(220 13% 58%)",
+          "hsl(220 13% 70%)",
+          "hsl(220 13% 83%)",
+          "hsl(220 8% 95%)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Faded Ink",
+        "canonical": "#4a525d",
+        "dark": "#a5adb7",
+        "cssVar": "--ink-2",
+        "tonalRamp": [
+          "hsl(215 7% 15%)",
+          "hsl(215 11% 25%)",
+          "hsl(215 11% 36%)",
+          "hsl(215 11% 47%)",
+          "hsl(215 11% 58%)",
+          "hsl(215 11% 70%)",
+          "hsl(215 11% 83%)",
+          "hsl(215 7% 95%)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Edge",
+        "canonical": "#d3dae1",
+        "dark": "#2c333c",
+        "cssVar": "--line",
+        "tonalRamp": [
+          "hsl(210 11% 15%)",
+          "hsl(210 19% 25%)",
+          "hsl(210 19% 36%)",
+          "hsl(210 19% 47%)",
+          "hsl(210 19% 58%)",
+          "hsl(210 19% 70%)",
+          "hsl(210 19% 83%)",
+          "hsl(210 11% 95%)"
+        ]
+      },
+      "band": {
+        "role": "primary",
+        "displayName": "Lanyard Red",
+        "canonical": "#d7263d",
+        "dark": "#c81f35",
+        "cssVar": "--band",
+        "tonalRamp": [
+          "hsl(352 42% 15%)",
+          "hsl(352 70% 25%)",
+          "hsl(352 70% 36%)",
+          "hsl(352 70% 47%)",
+          "hsl(352 70% 58%)",
+          "hsl(352 70% 70%)",
+          "hsl(352 70% 83%)",
+          "hsl(352 42% 95%)"
+        ]
+      },
+      "band-deep": {
+        "role": "primary",
+        "displayName": "Deep Lanyard",
+        "canonical": "#b01c30",
+        "dark": "#a3182b",
+        "cssVar": "--band-deep",
+        "tonalRamp": [
+          "hsl(352 44% 15%)",
+          "hsl(352 73% 25%)",
+          "hsl(352 73% 36%)",
+          "hsl(352 73% 47%)",
+          "hsl(352 73% 58%)",
+          "hsl(352 73% 70%)",
+          "hsl(352 73% 83%)",
+          "hsl(352 44% 95%)"
+        ]
+      },
+      "valid": {
+        "role": "secondary",
+        "displayName": "Valid Green",
+        "canonical": "#1f7a4d",
+        "dark": "#43b582",
+        "cssVar": "--valid",
+        "tonalRamp": [
+          "hsl(150 36% 15%)",
+          "hsl(150 59% 25%)",
+          "hsl(150 59% 36%)",
+          "hsl(150 59% 47%)",
+          "hsl(150 59% 58%)",
+          "hsl(150 59% 70%)",
+          "hsl(150 59% 83%)",
+          "hsl(150 36% 95%)"
+        ]
+      },
+      "caution": {
+        "role": "secondary",
+        "displayName": "Caution Amber",
+        "canonical": "#a4500c",
+        "dark": "#e39a4b",
+        "cssVar": "--caution",
+        "tonalRamp": [
+          "hsl(27 52% 15%)",
+          "hsl(27 86% 25%)",
+          "hsl(27 86% 36%)",
+          "hsl(27 86% 47%)",
+          "hsl(27 86% 58%)",
+          "hsl(27 86% 70%)",
+          "hsl(27 86% 83%)",
+          "hsl(27 52% 95%)"
+        ]
+      },
+      "void": {
+        "role": "secondary",
+        "displayName": "Void Red",
+        "canonical": "#c0233a",
+        "dark": "#f0596d",
+        "cssVar": "--void",
+        "tonalRamp": [
+          "hsl(351 41% 15%)",
+          "hsl(351 69% 25%)",
+          "hsl(351 69% 36%)",
+          "hsl(351 69% 47%)",
+          "hsl(351 69% 58%)",
+          "hsl(351 69% 70%)",
+          "hsl(351 69% 83%)",
+          "hsl(351 41% 95%)"
+        ]
+      },
+      "slot": {
+        "role": "neutral",
+        "displayName": "Reader Slot",
+        "canonical": "#14161a",
+        "dark": "#05070a",
+        "cssVar": "--slot",
+        "tonalRamp": [
+          "hsl(220 8% 15%)",
+          "hsl(220 13% 25%)",
+          "hsl(220 13% 36%)",
+          "hsl(220 13% 47%)",
+          "hsl(220 13% 58%)",
+          "hsl(220 13% 70%)",
+          "hsl(220 13% 83%)",
+          "hsl(220 8% 95%)"
+        ]
+      },
+      "monogram-cobalt": {
+        "role": "tertiary",
+        "displayName": "Cobalt",
+        "canonical": "#2b59c3",
+        "dark": "#2b59c3",
+        "tonalRamp": [
+          "hsl(222 38% 15%)",
+          "hsl(222 64% 25%)",
+          "hsl(222 64% 36%)",
+          "hsl(222 64% 47%)",
+          "hsl(222 64% 58%)",
+          "hsl(222 64% 70%)",
+          "hsl(222 64% 83%)",
+          "hsl(222 38% 95%)"
+        ]
+      },
+      "monogram-amber": {
+        "role": "tertiary",
+        "displayName": "Amber",
+        "canonical": "#b45309",
+        "dark": "#b45309",
+        "tonalRamp": [
+          "hsl(26 54% 15%)",
+          "hsl(26 90% 25%)",
+          "hsl(26 90% 36%)",
+          "hsl(26 90% 47%)",
+          "hsl(26 90% 58%)",
+          "hsl(26 90% 70%)",
+          "hsl(26 90% 83%)",
+          "hsl(26 54% 95%)"
+        ]
+      },
+      "monogram-violet": {
+        "role": "tertiary",
+        "displayName": "Violet",
+        "canonical": "#7a3fb0",
+        "dark": "#7a3fb0",
+        "tonalRamp": [
+          "hsl(271 28% 15%)",
+          "hsl(271 47% 25%)",
+          "hsl(271 47% 36%)",
+          "hsl(271 47% 47%)",
+          "hsl(271 47% 58%)",
+          "hsl(271 47% 70%)",
+          "hsl(271 47% 83%)",
+          "hsl(271 28% 95%)"
+        ]
+      },
+      "monogram-teal": {
+        "role": "tertiary",
+        "displayName": "Teal",
+        "canonical": "#1f7a6a",
+        "dark": "#1f7a6a",
+        "tonalRamp": [
+          "hsl(169 36% 15%)",
+          "hsl(169 59% 25%)",
+          "hsl(169 59% 36%)",
+          "hsl(169 59% 47%)",
+          "hsl(169 59% 58%)",
+          "hsl(169 59% 70%)",
+          "hsl(169 59% 83%)",
+          "hsl(169 36% 95%)"
+        ]
+      },
+      "monogram-berry": {
+        "role": "tertiary",
+        "displayName": "Berry",
+        "canonical": "#9d174d",
+        "dark": "#9d174d",
+        "tonalRamp": [
+          "hsl(336 45% 15%)",
+          "hsl(336 74% 25%)",
+          "hsl(336 74% 36%)",
+          "hsl(336 74% 47%)",
+          "hsl(336 74% 58%)",
+          "hsl(336 74% 70%)",
+          "hsl(336 74% 83%)",
+          "hsl(336 45% 95%)"
+        ]
+      },
+      "monogram-moss": {
+        "role": "tertiary",
+        "displayName": "Moss",
+        "canonical": "#3f6212",
+        "dark": "#3f6212",
+        "tonalRamp": [
+          "hsl(86 41% 15%)",
+          "hsl(86 69% 25%)",
+          "hsl(86 69% 36%)",
+          "hsl(86 69% 47%)",
+          "hsl(86 69% 58%)",
+          "hsl(86 69% 70%)",
+          "hsl(86 69% 83%)",
+          "hsl(86 41% 95%)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "verdict": {
+        "displayName": "Verdict",
+        "purpose": "Scan result and processing count; coloured by outcome ink."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles on /add."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section titles, camera-help title, form name preview."
+      },
+      "status-title": {
+        "displayName": "Status Title",
+        "purpose": "Pool ready line and band wordmark."
+      },
+      "card-name": {
+        "displayName": "Card Name",
+        "purpose": "Account names; also button label size and weight."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Verdict sentence and page intros (max 46ch)."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Field labels (bold), hints, notices."
+      },
+      "stamp": {
+        "displayName": "Stamp",
+        "purpose": "Stamps and the band mode tag (10px there). Uppercase."
+      },
+      "id-mono": {
+        "displayName": "ID Mono",
+        "purpose": "Masked usernames, host line, error details."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 0 var(--line), 0 6px 16px -10px rgba(20,22,26,0.25)",
+        "purpose": "The only shadow; every card-stock surface."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Stamp landing and foil sweep."
+      },
+      {
+        "name": "stamp-in",
+        "value": "380ms ease-out-expo; scale(1.6) rotate(-10deg) -> scale(1) rotate(-4deg), opacity 0 -> 1",
+        "purpose": "A stamp landing on a card. Off under reduced motion."
+      },
+      {
+        "name": "holo-sweep",
+        "value": "900ms ease-out-expo; background-position 0 -120% -> 0 220% over a 300% gradient",
+        "purpose": "One sweep of the foil patch on a validated card. Off under reduced motion."
+      },
+      {
+        "name": "press",
+        "value": "150ms; scale(0.98) on :active",
+        "purpose": "Button press."
+      },
+      {
+        "name": "timing-bar",
+        "value": "width 500ms",
+        "purpose": "Per-card elapsed bar growing to its share of the slowest card."
+      }
+    ],
+    "gradients": [
+      {
+        "name": "holo-foil",
+        "value": "linear-gradient(180deg, #7fd1c7, #c6a7ff 35%, #ffd08a 65%, #7fd1c7)",
+        "purpose": "Hologram patch on a validated card's monogram only."
+      }
+    ],
+    "focus": {
+      "value": "outline: 2.5px solid var(--band); outline-offset: 2px",
+      "inBand": "outline-color: #fff"
+    },
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      }
+    ],
+    "containers": [
+      {
+        "name": "phone-column",
+        "value": "576px"
+      },
+      {
+        "name": "accounts-wide",
+        "value": "896px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink-filled thumb button for the main action (Scan another, Save account).",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/></svg>Scan another</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border-radius:12px;font-family: var(--font-display, Archivo), system-ui, sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 150ms, background 150ms, transform 150ms;background:var(--ink);color:var(--ground);border:none;} .ds-btn-primary:hover{opacity:.9;} .ds-btn-primary:active{transform:scale(.98);} .ds-btn-primary:focus-visible{outline:2.5px solid var(--band);outline-offset:2px;}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined card-stock button for the alternate action (Upload photo, Camera off).",
+      "html": "<button class=\"ds-btn-secondary\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12\"/></svg>Upload photo</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border-radius:12px;font-family: var(--font-display, Archivo), system-ui, sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 150ms, background 150ms, transform 150ms;background:var(--card);color:var(--ink);border:1.5px solid var(--ink);} .ds-btn-secondary:hover{background:var(--ground);} .ds-btn-secondary:active{transform:scale(.98);} .ds-btn-secondary:focus-visible{outline:2.5px solid var(--band);outline-offset:2px;}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "52px field on card stock; border shifts to Ink on focus.",
+      "html": "<label class=\"ds-field\"><span>Username</span><input class=\"ds-input\" placeholder=\"e.g. 10421000\"></label>",
+      "css": ".ds-field{display:grid;gap:6px;font-family: var(--font-display, Archivo), system-ui, sans-serif;} .ds-field span{font-size:14px;font-weight:700;color:var(--ink);} .ds-input{min-height:52px;width:100%;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font-size:16px;color:var(--ink);outline:none;font-family: ui-monospace, SFMono-Regular, Consolas, monospace;transition:border-color 150ms;} .ds-input::placeholder{color:var(--ink-2);} .ds-input:focus{border-color:var(--ink);}"
+    },
+    {
+      "name": "Lanyard Band",
+      "kind": "nav",
+      "refersTo": "lanyard-band",
+      "description": "Red top band with wordmark, mode tag and nav links.",
+      "html": "<header class=\"ds-band\"><nav><a class=\"ds-brand\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"2.5\"/><path d=\"M9 6V3.5h6V6\"/><circle cx=\"8.5\" cy=\"12\" r=\"2\"/><path d=\"M13 11h5M13 14.5h3.5\" stroke-linecap=\"round\"/></svg>Check-in<span class=\"ds-mode\">Test mode</span></a><div class=\"ds-links\"><a class=\"ds-link ds-active\" href=\"#\">Scan</a><a class=\"ds-link\" href=\"#\">Accounts</a></div></nav></header>",
+      "css": ".ds-band{background:var(--band);color:#fff;font-family: var(--font-display, Archivo), system-ui, sans-serif;} .ds-band nav{display:flex;height:56px;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;} .ds-brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:17px;font-weight:800;letter-spacing:-0.01em;} .ds-mode{margin-left:4px;border:1.5px solid rgba(255,255,255,.9);border-radius:4px;padding:3px 6px;font-family: ui-monospace, SFMono-Regular, Consolas, monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;line-height:1;} .ds-links{display:flex;gap:4px;font-size:14px;} .ds-link{border-radius:8px;padding:8px 12px;font-weight:700;color:rgba(255,255,255,.9);text-decoration:none;transition:background 150ms;} .ds-link:hover{background:var(--band-deep);} .ds-link.ds-active{background:#fff;color:var(--band-deep);} .ds-link:focus-visible,.ds-brand:focus-visible{outline:2.5px solid #fff;outline-offset:2px;}"
+    },
+    {
+      "name": "Stamp",
+      "kind": "chip",
+      "refersTo": "stamp",
+      "description": "Printed status mark; the only way a per-account state is shown.",
+      "html": "<div class=\"ds-stamps\"><span class=\"ds-stamp ds-valid\">In</span><span class=\"ds-stamp ds-valid\">Already</span><span class=\"ds-stamp ds-caution\">Check</span><span class=\"ds-stamp ds-void\">Login</span><span class=\"ds-stamp ds-wait\">Waiting</span></div>",
+      "css": ".ds-stamps{display:flex;flex-wrap:wrap;gap:12px;padding:8px;} .ds-stamp{display:inline-flex;align-items:center;border-radius:4px;border:2px solid currentColor;padding:4px 8px;font-family: ui-monospace, SFMono-Regular, Consolas, monospace;font-size:11px;font-weight:800;text-transform:uppercase;line-height:1;letter-spacing:.1em;transform:rotate(-4deg);} .ds-valid{color:var(--valid);} .ds-caution{color:var(--caution);} .ds-void{color:var(--void);} .ds-wait{color:var(--ink-2);border-style:dashed;transform:none;}"
+    },
+    {
+      "name": "Account Card",
+      "kind": "card",
+      "refersTo": "account-card",
+      "description": "One laminated card per account: monogram with foil, name, masked ID or result, stamp, timing bar.",
+      "html": "<div class=\"ds-acct\"><span class=\"ds-mono-wrap\"><span class=\"ds-mono\">LA</span><i class=\"ds-holo\"></i></span><div class=\"ds-acct-body\"><p class=\"ds-acct-name\">Linh Anh</p><p class=\"ds-acct-sub\">Attendance recorded</p></div><span class=\"ds-acct-stamp\">In</span><i class=\"ds-bar\"></i></div>",
+      "css": ".ds-acct{position:relative;display:flex;align-items:center;gap:12px;min-height:68px;overflow:hidden;border-radius:12px;background:var(--card);color:var(--ink);padding:12px 16px 12px 14px;box-shadow:0 1px 0 var(--line), 0 6px 16px -10px rgba(20,22,26,0.25);font-family: var(--font-display, Archivo), system-ui, sans-serif;} .ds-mono-wrap{position:relative;flex-shrink:0;} .ds-mono{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:#7a3fb0;color:#fff;font-weight:800;font-size:15px;} .ds-holo{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:4px;box-shadow:0 0 0 2px var(--card);background:linear-gradient(180deg,#7fd1c7,#c6a7ff 35%,#ffd08a 65%,#7fd1c7);background-size:100% 300%;} .ds-acct-body{min-width:0;flex:1;} .ds-acct-name{margin:0;font-size:15px;font-weight:700;} .ds-acct-sub{margin:0;font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .ds-acct-stamp{border:2px solid currentColor;border-radius:4px;padding:4px 8px;color:var(--valid);font-family: ui-monospace, SFMono-Regular, Consolas, monospace;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;line-height:1;transform:rotate(-4deg);} .ds-bar{position:absolute;left:0;bottom:0;height:3px;width:38%;background:var(--valid);}"
+    },
+    {
+      "name": "Reader Slot",
+      "kind": "custom",
+      "refersTo": "reader-slot",
+      "description": "Dark card-reader well that hosts the camera, with a red tab above.",
+      "html": "<div class=\"ds-slot-wrap\"><span class=\"ds-slot-tab\"></span><div class=\"ds-slot\"><div class=\"ds-slot-inner\">Point the camera at the QR code</div></div></div>",
+      "css": ".ds-slot-wrap{position:relative;padding-top:8px;font-family: var(--font-display, Archivo), system-ui, sans-serif;} .ds-slot-tab{position:absolute;left:50%;top:0;width:80px;height:12px;transform:translateX(-50%);border-radius:6px 6px 0 0;background:var(--band);} .ds-slot{border-radius:20px;background:var(--slot);padding:6px;} .ds-slot-inner{display:flex;align-items:center;justify-content:center;height:220px;border-radius:14px;background:var(--slot);color:#c9ced6;font-size:14px;font-weight:500;}"
+    },
+    {
+      "name": "Verdict",
+      "kind": "custom",
+      "refersTo": "verdict",
+      "description": "Result as type: heavy count headline in the outcome ink plus one sentence.",
+      "html": "<div class=\"ds-verdict\"><p class=\"ds-verdict-head\">3 of 4 in</p><p class=\"ds-verdict-sub\">3 of 4 accounts worked; 1 needs attention.</p></div>",
+      "css": ".ds-verdict{font-family: var(--font-display, Archivo), system-ui, sans-serif;} .ds-verdict-head{margin:0;font-size:clamp(2.25rem,11vw,3rem);font-weight:800;line-height:.95;letter-spacing:-0.035em;font-variant-numeric:tabular-nums;color:var(--caution);} .ds-verdict-sub{margin:8px 0 0;font-size:15px;color:var(--ink-2);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Student ID Card",
+    "overview": "Every saved account is a laminated student card, and one scan validates the whole stack. The app is a card wallet held on a red lanyard: a solid red band across the top, a cool laminate ground beneath, white card stock for every account, and a dark card-reader slot where the camera lives. Results are never tinted alert boxes. A state lands as a printed rubber stamp on the card it belongs to, and the overall outcome is a giant line of type you can read at arm's length.\n\nDensity is phone-first and one-handed: a single 576px column with a 16px gutter, cards stacked 8px apart, and a fixed bottom action bar in thumb reach. The desktop accounts page widens to two columns but keeps the same card vocabulary. Colour is restrained: the lanyard red owns the band and a few small marks, while green, amber and red speak only through stamps, verdict type, dots and timing bars. Each account carries a fixed monogram tile in its own hue, the one piece of personal colour on the card.\n\nThe world refuses the generic scanner template of a slate card with a blue button.",
+    "keyCharacteristics": [
+      "Red lanyard band as the shell; laminate ground; white card stock.",
+      "States are printed stamps in monospace caps, never filled alert boxes.",
+      "The verdict is type: a heavy count headline plus one sentence.",
+      "Every account is the same card on every screen: monogram, name, masked ID in mono.",
+      "Hologram foil appears only on a validated card's monogram corner.",
+      "Light and dark modes share one structure; only token values change."
+    ],
+    "rules": [
+      {
+        "name": "The Lanyard Rule",
+        "body": "Lanyard Red owns exactly one whole field, the top band. Everywhere else it appears only as a small mark (tab, strip, focus ring, selection), never as a button fill or card background.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-Not-Fill Rule",
+        "body": "Status colours are inks: they colour stamp borders and text, verdict type, 10px dots and 3px timing bars. They never fill a panel or tint a card.",
+        "section": "colors"
+      },
+      {
+        "name": "The Machine-Print Rule",
+        "body": "Monospace means \"printed by the system\": stamps, IDs, counts, debug. Human-facing sentences stay in Archivo.",
+        "section": "typography"
+      },
+      {
+        "name": "The Arm's-Length Rule",
+        "body": "The outcome of a scan is told first by a single verdict line at 36 to 48px extra-bold. Nothing else on the result screen competes with it.",
+        "section": "typography"
+      },
+      {
+        "name": "The One-Shadow Rule",
+        "body": "There is one shadow and it means \"this is a card\". Buttons, inputs, the band and the action bar never cast one.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** show every per-account state as a stamp (2px currentColor border, 4px radius, mono 11px caps) in the matching status ink.",
+      "**Do** lead any result with the Verdict line (800, clamp 2.25rem to 3rem) coloured by outcome, then one sentence.",
+      "**Do** keep Lanyard Red to the band field and small marks: tab, strip, focus ring, selection.",
+      "**Do** render every account through the same card: monogram, 15px bold name, mono masked ID.",
+      "**Do** put masked IDs, counts, stamps and technical details in ui-monospace.",
+      "**Do** keep the LIVE / TEST MODE tag visible in the band on every page.",
+      "**Do** disable stamp-in and the foil sweep under `prefers-reduced-motion`."
+    ],
+    "donts": [
+      "**Don't** use tinted alert boxes or filled status banners; status colours are inks only.",
+      "**Don't** fill buttons with Lanyard Red; the primary button is Ink.",
+      "**Don't** use Void Red and Lanyard Red interchangeably; failure is Void, brand is Band.",
+      "**Don't** add shadows to anything that is not card stock.",
+      "**Don't** show the hologram foil on any card that did not validate.",
+      "**Don't** fall back to the slate-card and blue-button scanner look."
+    ]
+  }
+}

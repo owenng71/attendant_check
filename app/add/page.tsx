@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
+import { Monogram } from "@/components/Monogram";
 import { Nav } from "@/components/Nav";
 
 const DEFAULT_MOODLE_URL = "https://moodle.vgu.edu.vn";
@@ -18,11 +19,7 @@ type SandboxStatus = {
 
 type Notice = { tone: "info" | "success" | "error"; text: string } | null;
 
-const noticeStyles = {
-  info: "border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-200",
-  success: "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200",
-  error: "border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200"
-};
+const noticeTone = { info: "text-ink-2", success: "text-valid", error: "text-void" };
 
 export default function AddPage() {
   const [username, setUsername] = useState("");
@@ -100,112 +97,126 @@ export default function AddPage() {
 
   if (isHostedVariant) {
     return (
-      <main className="min-h-screen px-4 py-5">
+      <>
         <Nav />
-        <section className="card mx-auto max-w-3xl">
-          <h1 className="text-2xl font-bold">Accounts are managed locally</h1>
-          <p className="mt-2 text-slate-600 dark:text-slate-400">
+        <main className="mx-auto max-w-xl px-4 pt-10">
+          <h1 className="text-[clamp(2rem,8vw,2.75rem)] font-extrabold leading-none tracking-[-0.035em]">Accounts are managed locally</h1>
+          <p className="mt-3 text-[15px] text-ink-2">
             This online version can only scan. To add or remove accounts, run the app on your own computer.
           </p>
-          <Link href="/scan" className="btn-primary mt-6 w-full">Open scanner</Link>
-        </section>
-      </main>
+          <Link href="/scan" className="btn-primary mt-8 w-full">Open scanner</Link>
+        </main>
+      </>
     );
   }
 
+  const preview = username.trim();
+
   return (
-    <main className="min-h-screen px-4 py-5">
-      <Nav />
-      <div className="mx-auto grid max-w-3xl gap-4">
-        <section className="card">
-          <h1 className="text-2xl font-bold">Add a Moodle account</h1>
-          <p className="mt-1 text-slate-600 dark:text-slate-400">
+    <>
+      <Nav wide />
+      <main className="mx-auto grid max-w-4xl gap-10 px-4 pb-16 pt-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-12">
+        <section>
+          <h1 className="text-[clamp(2rem,6vw,2.75rem)] font-extrabold leading-none tracking-[-0.035em]">Issue a card</h1>
+          <p className="mt-3 max-w-[46ch] text-[15px] text-ink-2">
             Use the same login you use on moodle.vgu.edu.vn. Your password is encrypted before it is saved.
           </p>
 
-          <form onSubmit={onSubmit} className="mt-6 grid gap-4">
-            <label className="grid gap-1.5">
-              <span className="text-sm font-semibold">Username</span>
-              <input
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="input"
-                placeholder="e.g. 10421000"
-                autoComplete="username"
-                autoCapitalize="none"
-                spellCheck={false}
-                required
-              />
-            </label>
+          <form onSubmit={onSubmit} className="mt-6 overflow-hidden rounded-[20px] bg-card shadow-card">
+            <div aria-hidden className="flex h-7 items-center justify-center bg-band">
+              <span className="h-1.5 w-14 rounded-full bg-ground" />
+            </div>
+            <div className="grid gap-5 p-5">
+              <div className="flex items-center gap-4">
+                <Monogram id={preview} name={preview || "?"} size={56} />
+                <div className="min-w-0">
+                  <p className="truncate text-xl font-extrabold tracking-[-0.02em]">{preview || "Username"}</p>
+                  <p className="font-mono text-xs text-ink-2">{DEFAULT_MOODLE_URL.replace("https://", "")}</p>
+                </div>
+              </div>
 
-            <label className="grid gap-1.5">
-              <span className="text-sm font-semibold">Password</span>
-              <div className="relative">
+              <label className="grid gap-1.5">
+                <span className="text-sm font-bold">Username</span>
                 <input
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="input pr-20"
-                  placeholder="Your Moodle password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="input font-mono"
+                  placeholder="e.g. 10421000"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   required
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-pressed={showPassword}
-                  className="absolute inset-y-1.5 right-1.5 rounded-xl px-3 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-                >
-                  {showPassword ? "Hide" : "Show"}
-                </button>
-              </div>
-            </label>
+              </label>
 
-            <button type="submit" disabled={busy} className="btn-primary">
-              {busy ? "Saving..." : "Save account"}
-            </button>
-          </form>
+              <label className="grid gap-1.5">
+                <span className="text-sm font-bold">Password</span>
+                <div className="relative">
+                  <input
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="input pr-20"
+                    placeholder="Your Moodle password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-pressed={showPassword}
+                    className="absolute inset-y-1.5 right-1.5 rounded-lg px-3 text-sm font-bold text-ink-2 hover:bg-ground hover:text-ink"
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
+              </label>
 
-          {notice ? (
-            <div role="status" className={`mt-4 rounded-2xl border px-4 py-3 text-sm ${noticeStyles[notice.tone]}`}>
-              {notice.text}
+              <button type="submit" disabled={busy} className="btn-primary">
+                {busy ? "Saving…" : "Save account"}
+              </button>
+
+              {notice ? (
+                <p role="status" className={`text-sm font-semibold ${noticeTone[notice.tone]}`}>
+                  {notice.text}
+                </p>
+              ) : null}
             </div>
-          ) : null}
+          </form>
         </section>
 
-        <section className="card">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-bold">
-              Saved accounts{sandboxes?.length ? <span className="ml-2 text-slate-500">({sandboxes.length})</span> : null}
+        <section>
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-xl font-extrabold tracking-[-0.02em]">
+              Saved accounts{sandboxes?.length ? <span className="ml-2 font-mono text-base text-ink-2">{sandboxes.length}</span> : null}
             </h2>
-            {sandboxes?.length ? <Link href="/scan" className="text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400">Go scan →</Link> : null}
+            {sandboxes?.length ? <Link href="/scan" className="rounded text-sm font-bold text-band-deep underline-offset-4 hover:underline dark:text-ink">Go scan</Link> : null}
           </div>
+          <p className="mt-1 text-sm text-ink-2">Every scan uses all saved accounts.</p>
 
-          <div className="mt-4 grid gap-2">
+          <ul className="mt-4 grid gap-2">
             {sandboxes === null ? (
-              <p className="animate-pulse rounded-2xl bg-slate-100 p-4 text-sm text-slate-500 dark:bg-slate-800">Loading accounts...</p>
+              [0, 1, 2].map((i) => <li key={i} className="h-[68px] animate-pulse rounded-xl bg-card opacity-60 shadow-card" />)
             ) : sandboxes.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-slate-700">
-                No accounts yet. Add your first one above. Every scan uses all saved accounts.
-              </p>
+              <li className="rounded-xl border-2 border-dashed border-line p-6 text-center text-sm text-ink-2">
+                No accounts yet. Issue your first card on the left.
+              </li>
             ) : (
               sandboxes.map((sandbox) => (
-                <article
-                  key={sandbox.sandboxId}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 p-4 dark:border-slate-800"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold">{sandbox.displayName}</p>
-                    <p className="truncate text-sm text-slate-500">
-                      {sandbox.usernameHint} · updated {new Date(sandbox.updatedAt).toLocaleDateString()}
+                <li key={sandbox.sandboxId} className="flex min-h-[68px] items-center gap-3 rounded-xl bg-card py-3 pl-3.5 pr-3 shadow-card">
+                  <Monogram id={sandbox.sandboxId} name={sandbox.displayName} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[15px] font-bold">{sandbox.displayName}</p>
+                    <p className="truncate text-xs text-ink-2">
+                      <span className="font-mono">{sandbox.usernameHint}</span> · updated {new Date(sandbox.updatedAt).toLocaleDateString()}
                     </p>
                   </div>
                   {confirmDelete === sandbox.sandboxId ? (
-                    <div className="flex shrink-0 gap-2">
-                      <button type="button" onClick={() => setConfirmDelete(null)} className="rounded-xl px-3 py-2 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <div className="flex shrink-0 gap-1.5">
+                      <button type="button" onClick={() => setConfirmDelete(null)} className="rounded-lg px-3 py-2 text-sm font-bold text-ink-2 hover:bg-ground">
                         Cancel
                       </button>
-                      <button type="button" onClick={() => void deleteVault(sandbox)} disabled={busy} className="rounded-xl bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50">
+                      <button type="button" onClick={() => void deleteVault(sandbox)} disabled={busy} className="rounded-lg bg-void px-3 py-2 text-sm font-bold text-white disabled:opacity-45">
                         Remove
                       </button>
                     </div>
@@ -215,17 +226,17 @@ export default function AddPage() {
                       onClick={() => setConfirmDelete(sandbox.sandboxId)}
                       disabled={busy}
                       aria-label={`Remove ${sandbox.displayName}`}
-                      className="shrink-0 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-slate-700 dark:text-red-400 dark:hover:bg-red-950/40"
+                      className="shrink-0 rounded-lg px-3 py-2 text-sm font-bold text-void hover:bg-ground disabled:opacity-45"
                     >
                       Remove
                     </button>
                   )}
-                </article>
+                </li>
               ))
             )}
-          </div>
+          </ul>
         </section>
-      </div>
-    </main>
+      </main>
+    </>
   );
 }
